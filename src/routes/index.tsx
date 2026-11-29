@@ -55,9 +55,6 @@ function ProductCard({ p }: { p: Product }) {
       {off !== null && (
         <span className="absolute left-3 top-3 z-10 rounded-full bg-gradient-brand px-3 py-1 text-xs font-bold text-primary-foreground">-{off}%</span>
       )}
-      {p.isExample && (
-        <span className="absolute right-3 top-3 z-10 rounded-full bg-ink px-3 py-1 text-xs text-ink-foreground">Exemplo</span>
-      )}
       <img src={p.image} alt={p.name} loading="lazy" className="aspect-square w-full bg-muted object-cover" />
       <div className="flex flex-1 flex-col gap-2 p-5">
         <h3 className="text-lg leading-tight">{p.name}</h3>
@@ -69,7 +66,7 @@ function ProductCard({ p }: { p: Product }) {
         {p.affiliateLink ? (
           <a href={p.affiliateLink} target="_blank" rel="noopener noreferrer sponsored"
             className="mt-2 rounded-xl bg-gradient-brand px-4 py-3 text-center font-bold text-primary-foreground transition hover:brightness-105">
-            VER OFERTA NA AMAZON
+            COMPRAR AGORA
           </a>
         ) : (
           <span className="mt-2 cursor-not-allowed rounded-xl bg-muted px-4 py-3 text-center font-bold text-muted-foreground">
