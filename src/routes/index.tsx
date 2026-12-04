@@ -1,14 +1,21 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { products, discountPercent, formatBRL, type Product } from "@/data/products";
+import {
+  products,
+  upcomingOffers,
+  discountPercent,
+  formatBRL,
+  type Product,
+  type UpcomingOffer,
+} from "@/data/products";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Oferta Certa — As melhores oportunidades da semana" },
-      { name: "description", content: "6 ofertas selecionadas toda semana na Amazon Brasil. Encontre. Escolha. Aproveite." },
-      { property: "og:title", content: "Oferta Certa — Ofertas da semana" },
-      { property: "og:description", content: "6 ofertas selecionadas toda semana na Amazon Brasil." },
+      { title: "Oferta Certa — Ofertas e oportunidades para você" },
+      { name: "description", content: "Encontre ofertas selecionadas e novas oportunidades para economizar na Amazon Brasil." },
+      { property: "og:title", content: "Oferta Certa — Ofertas em destaque" },
+      { property: "og:description", content: "Ofertas selecionadas e novas oportunidades para você economizar." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -40,7 +47,7 @@ function Header() {
         </a>
         <nav className="flex gap-4 text-sm font-medium sm:gap-6">
           <a href="#inicio" className="hover:text-brand-yellow">Início</a>
-          <a href="#ofertas" className="hover:text-brand-yellow">Ofertas da Semana</a>
+          <a href="#ofertas" className="hover:text-brand-yellow">Ofertas</a>
           <a href="#sobre" className="hover:text-brand-yellow">Sobre</a>
         </nav>
       </div>
@@ -63,16 +70,36 @@ function ProductCard({ p }: { p: Product }) {
           <span className="text-2xl font-bold">{formatBRL(p.price)}</span>
           {p.oldPrice && <span className="text-sm text-muted-foreground line-through">{formatBRL(p.oldPrice)}</span>}
         </div>
-        {p.affiliateLink ? (
-          <a href={p.affiliateLink} target="_blank" rel="noopener noreferrer sponsored"
-            className="mt-2 rounded-xl bg-gradient-brand px-4 py-3 text-center font-bold text-primary-foreground transition hover:brightness-105">
-            COMPRAR AGORA
-          </a>
-        ) : (
-          <span className="mt-2 cursor-not-allowed rounded-xl bg-muted px-4 py-3 text-center font-bold text-muted-foreground">
-            EM BREVE
-          </span>
-        )}
+        <a href={p.affiliateLink} target="_blank" rel="noopener noreferrer sponsored"
+          className="mt-2 rounded-xl bg-gradient-brand px-4 py-3 text-center font-bold text-primary-foreground transition hover:brightness-105">
+          COMPRAR AGORA
+        </a>
+      </div>
+    </article>
+  );
+}
+
+function UpcomingOfferCard({ offer }: { offer: UpcomingOffer }) {
+  return (
+    <article
+      aria-label={`Espaço para oferta ${offer.slot}`}
+      className="flex flex-col overflow-hidden rounded-2xl border border-dashed bg-card"
+    >
+      <div className="flex aspect-square w-full flex-col items-center justify-center gap-4 bg-muted px-6 text-center">
+        <span aria-hidden="true" className="font-display text-7xl text-muted-foreground/30">+</span>
+        <div>
+          <p className="font-display text-2xl">OFERTA</p>
+          <p className="mt-1 font-medium text-muted-foreground">EM BREVE</p>
+        </div>
+      </div>
+      <div className="flex flex-1 flex-col gap-2 p-5">
+        <h3 className="text-lg leading-tight">Espaço para nova oferta</h3>
+        <p className="text-sm text-muted-foreground">
+          Produto, preço e link de compra serão adicionados aqui.
+        </p>
+        <span className="mt-auto cursor-not-allowed rounded-xl bg-muted px-4 py-3 text-center font-bold text-muted-foreground">
+          EM BREVE
+        </span>
       </div>
     </article>
   );
@@ -86,36 +113,54 @@ function Index() {
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 md:grid-cols-[1.4fr_1fr] md:py-24">
           <div>
             <h1 className="text-4xl leading-[1.05] sm:text-5xl lg:text-6xl">
-              AS MELHORES <span className="text-gradient-brand">OPORTUNIDADES</span> DA SEMANA!
+              AS MELHORES <span className="text-gradient-brand">OPORTUNIDADES</span> PARA VOCÊ!
             </h1>
             <p className="mt-5 max-w-xl text-lg opacity-80">
-              Selecionamos ofertas especiais para você economizar nas suas próximas compras.
+              Encontre ofertas especiais, descubra novidades e aproveite para economizar nas suas próximas compras.
             </p>
             <a href="#ofertas" className="mt-8 inline-block rounded-xl bg-gradient-brand px-8 py-4 font-bold text-primary-foreground shadow-glow transition hover:scale-105">
-              VER OFERTAS
+              EXPLORAR OFERTAS
             </a>
           </div>
           <div className="mx-auto flex aspect-square w-60 flex-col items-center justify-center rounded-full bg-gradient-brand text-center text-primary-foreground shadow-glow sm:w-72">
-            <span className="font-display text-7xl sm:text-8xl">6</span>
-            <span className="px-8 font-bold leading-tight">ofertas selecionadas para você</span>
+            <span className="px-6 font-display text-4xl leading-[1.05] sm:text-5xl">OFERTAS</span>
+            <span className="mt-3 px-8 font-bold leading-tight">selecionadas para você economizar</span>
           </div>
         </div>
       </section>
 
       <section id="ofertas" className="mx-auto max-w-6xl px-4 py-16">
-        <h2 className="text-3xl sm:text-4xl">Ofertas da Semana</h2>
-        <p className="mt-2 text-muted-foreground">Seis escolhas, atualizadas toda semana.</p>
+        <h2 className="text-3xl sm:text-4xl">Ofertas em Destaque</h2>
+        <p className="mt-2 text-muted-foreground">Confira a oferta disponível e acompanhe as próximas novidades.</p>
         <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {products.slice(0, 6).map((p) => <ProductCard key={p.id} p={p} />)}
+          {products.map((p) => <ProductCard key={p.id} p={p} />)}
+          {upcomingOffers.map((offer) => <UpcomingOfferCard key={offer.id} offer={offer} />)}
         </div>
       </section>
 
       <section id="sobre" className="bg-muted">
-        <div className="mx-auto max-w-3xl px-4 py-16 text-center">
-          <h2 className="text-3xl sm:text-4xl">Ofertas selecionadas com atenção.</h2>
-          <p className="mt-4 text-lg text-muted-foreground">
+        <div className="mx-auto max-w-5xl px-4 py-16 text-center">
+          <h2 className="text-3xl sm:text-4xl">Mais possibilidades para economizar.</h2>
+          <p className="mx-auto mt-4 max-w-3xl text-lg text-muted-foreground">
             Nosso objetivo é ajudar você a encontrar boas oportunidades e comprar com mais praticidade.
           </p>
+          <div className="mt-10 grid gap-4 text-left sm:grid-cols-3">
+            <article className="rounded-2xl border bg-card p-6">
+              <span className="text-sm font-bold text-brand-orange">01</span>
+              <h3 className="mt-3 text-lg">Seleção especial</h3>
+              <p className="mt-2 text-sm text-muted-foreground">Oportunidades escolhidas para facilitar a sua busca.</p>
+            </article>
+            <article className="rounded-2xl border bg-card p-6">
+              <span className="text-sm font-bold text-brand-orange">02</span>
+              <h3 className="mt-3 text-lg">Sempre novidades</h3>
+              <p className="mt-2 text-sm text-muted-foreground">Novos produtos e ofertas adicionados ao longo do tempo.</p>
+            </article>
+            <article className="rounded-2xl border bg-card p-6">
+              <span className="text-sm font-bold text-brand-orange">03</span>
+              <h3 className="mt-3 text-lg">Direto para a Amazon</h3>
+              <p className="mt-2 text-sm text-muted-foreground">Você confere os detalhes e finaliza a compra na Amazon.</p>
+            </article>
+          </div>
         </div>
       </section>
 

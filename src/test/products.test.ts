@@ -1,36 +1,44 @@
 import { describe, expect, it } from "vitest";
 
-import { discountPercent, products } from "@/data/products";
+import {
+  discountPercent,
+  offerSlotCount,
+  products,
+  upcomingOffers,
+} from "@/data/products";
 
-describe("Ofertas da semana", () => {
-  it("mantém exatamente seis produtos, com identificadores únicos", () => {
-    expect(products).toHaveLength(6);
-    expect(new Set(products.map((product) => product.id)).size).toBe(6);
+describe("Vitrine de ofertas", () => {
+  it("mantém somente o GTA VI como produto cadastrado", () => {
+    expect(products.map((product) => product.id)).toEqual(["gta-vi-ps5"]);
   });
 
-  it("preserva os seis links de afiliado fornecidos, na ordem enviada", () => {
-    expect(products.map((product) => product.affiliateLink)).toEqual([
-      "https://link.amazon/B0fiLteZa",
-      "https://link.amazon/B0aWLRTBV",
-      "https://link.amazon/B0hz7OQLO",
-      "https://link.amazon/B00IiSQMr",
-      "https://link.amazon/B0aQHBsvP",
-      "https://link.amazon/B02mDESWR",
-    ]);
+  it("cria mais 14 espaços para futuras ofertas", () => {
+    expect(upcomingOffers).toHaveLength(14);
   });
 
-  it("usa somente imagens oficiais hospedadas pela Amazon", () => {
-    for (const product of products) {
-      expect(product.image).toMatch(/^https:\/\/m\.media-amazon\.com\/images\/I\//);
+  it("exibe pelo menos 15 espaços de oferta com identificadores únicos", () => {
+    const ids = [...products, ...upcomingOffers].map((offer) => offer.id);
+
+    expect(offerSlotCount).toBeGreaterThanOrEqual(15);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it("preserva o link de afiliado original do GTA VI", () => {
+    expect(products[0]?.affiliateLink).toBe("https://link.amazon/B0fiLteZa");
+  });
+
+  it("mantém a imagem oficial do GTA VI hospedada pela Amazon", () => {
+    expect(products[0]?.image).toMatch(/^https:\/\/m\.media-amazon\.com\/images\/I\//);
+  });
+
+  it("não cria preço ou link de compra para espaços ainda não cadastrados", () => {
+    for (const offer of upcomingOffers) {
+      expect(offer).not.toHaveProperty("price");
+      expect(offer).not.toHaveProperty("affiliateLink");
     }
   });
 
-  it("calcula os descontos a partir dos preços confirmados", () => {
+  it("não calcula desconto para o GTA VI sem preço anterior confirmado", () => {
     expect(discountPercent(417.57)).toBeNull();
-    expect(discountPercent(185.25, 549)).toBe(66);
-    expect(discountPercent(164.9, 319)).toBe(48);
-    expect(discountPercent(179.11, 279.9)).toBe(36);
-    expect(discountPercent(1846.29, 3599)).toBe(49);
-    expect(discountPercent(5399.1, 8473.06)).toBe(36);
   });
 });
