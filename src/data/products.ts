@@ -9,6 +9,9 @@ export type Product = {
   affiliateLink: string;
   description: string;
   highlight?: boolean;
+  idealFor?: string;
+  label?: string;
+  categories?: string[];
 };
 
 export type UpcomingOffer = {
@@ -25,6 +28,7 @@ export const products: Product[] = [
     affiliateLink: "https://link.amazon/B0fiLteZa",
     description: "Inclui pôster dupla-face de GTA VI. Produto com código para download dentro da caixa; não contém disco.",
     highlight: true,
+    categories: ["pra-ele"],
   },
 ];
 

@@ -1,4 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { ArrowDown, ExternalLink, Gift, MessageCircle, CalendarDays, Heart, House, Baby, User, Tag, Users } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { daysUntilChristmas, giftSections, productsForSection, socialLinks, whatsappShareUrl } from "@/data/christmas";
 
 import {
   products,
@@ -12,10 +16,10 @@ import {
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Oferta Certa — Ofertas e oportunidades para você" },
-      { name: "description", content: "Encontre ofertas selecionadas e novas oportunidades para economizar na Amazon Brasil." },
-      { property: "og:title", content: "Oferta Certa — Ofertas em destaque" },
-      { property: "og:description", content: "Ofertas selecionadas e novas oportunidades para você economizar." },
+      { title: "Oferta Certa — Presentes de Natal 2026" },
+      { name: "description", content: "Ofertas selecionadas na Amazon para você presentear sem gastar muito neste Natal." },
+      { property: "og:title", content: "Oferta Certa — Presentes de Natal 2026" },
+      { property: "og:description", content: "Presentes de Natal com os melhores preços. Confira as ofertas selecionadas na Amazon Brasil." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -24,8 +28,36 @@ export const Route = createFileRoute("/")({
 });
 
 const SLOGAN = "Encontre. Escolha. Aproveite.";
-const INSTAGRAM_URL = "#";
-const CONTACT_URL = "#";
+const sectionIcons = [User, Heart, House, Baby, Tag, Tag, Users];
+
+function ChristmasCountdown() {
+  const [days, setDays] = useState<number | null>(null);
+  useEffect(() => {
+    const update = () => setDays(daysUntilChristmas(new Date()));
+    update();
+    const timer = window.setInterval(update, 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
+  return (
+    <p className="mt-6 flex min-h-6 items-center gap-2 text-sm text-ink-foreground" aria-live="polite">
+      <CalendarDays className="size-4 text-brand-yellow" />
+      {days === null ? "Natal · 25/12/2026" : days === 0 ? "Feliz Natal!" : `Faltam ${days} dias para o Natal`}
+    </p>
+  );
+}
+
+function WhatsAppShare() {
+  const [url, setUrl] = useState("");
+  useEffect(() => setUrl(whatsappShareUrl(window.location.href)), []);
+  if (!url) return null;
+  return (
+    <Button asChild className="fixed bottom-4 right-4 z-40 h-12 gap-2 rounded-full bg-christmas-green px-4 text-christmas-foreground shadow-glow hover:bg-christmas-green/90 sm:bottom-6 sm:right-6">
+      <a href={url} target="_blank" rel="noopener noreferrer" aria-label="Mandar para alguém pelo WhatsApp">
+        <MessageCircle className="size-5" /> Mandar para alguém
+      </a>
+    </Button>
+  );
+}
 
 function Logo({ className = "" }: { className?: string }) {
   return (
@@ -46,9 +78,9 @@ function Header() {
           <span className="hidden text-sm italic opacity-80 md:inline">{SLOGAN}</span>
         </a>
         <nav className="flex gap-4 text-sm font-medium sm:gap-6">
-          <a href="#inicio" className="hover:text-brand-yellow">Início</a>
-          <a href="#ofertas" className="hover:text-brand-yellow">Ofertas</a>
-          <a href="#sobre" className="hover:text-brand-yellow">Sobre</a>
+          <Button asChild variant="ghost" className="h-auto p-0 hover:bg-transparent hover:text-brand-yellow"><a href="#inicio">Início</a></Button>
+          <Button asChild variant="ghost" className="h-auto p-0 hover:bg-transparent hover:text-brand-yellow"><a href="#ofertas">Presentes</a></Button>
+          <Button asChild variant="ghost" className="h-auto p-0 hover:bg-transparent hover:text-brand-yellow"><a href="#sobre">Sobre</a></Button>
         </nav>
       </div>
     </header>
@@ -58,22 +90,23 @@ function Header() {
 function ProductCard({ p }: { p: Product }) {
   const off = discountPercent(p.price, p.oldPrice);
   return (
-    <article className={`relative flex flex-col overflow-hidden rounded-2xl border bg-card transition hover:-translate-y-1 hover:shadow-glow ${p.highlight ? "ring-2 ring-primary" : ""}`}>
+    <article className={`relative flex flex-col overflow-hidden rounded-lg border bg-card transition motion-safe:hover:-translate-y-1 hover:shadow-glow ${p.highlight ? "ring-2 ring-primary" : ""}`}>
+      {p.label?.trim() && <span className="absolute right-3 top-3 z-10 max-w-[70%] rounded-md bg-christmas-green px-3 py-1 text-xs font-bold text-christmas-foreground">{p.label}</span>}
       {off !== null && (
         <span className="absolute left-3 top-3 z-10 rounded-full bg-gradient-brand px-3 py-1 text-xs font-bold text-primary-foreground">-{off}%</span>
       )}
-      <img src={p.image} alt={p.name} loading="lazy" className="aspect-square w-full bg-muted object-cover" />
+      <img src={p.image} alt={p.name} loading="lazy" decoding="async" width={600} height={600} className="aspect-square w-full bg-muted object-contain" />
       <div className="flex flex-1 flex-col gap-2 p-5">
         <h3 className="text-lg leading-tight">{p.name}</h3>
         <p className="text-sm text-muted-foreground">{p.description}</p>
+        {p.idealFor?.trim() && <p className="text-sm text-christmas-green"><span className="font-bold">Ideal para:</span> {p.idealFor}</p>}
         <div className="mt-auto flex items-baseline gap-2 pt-2">
           <span className="text-2xl font-bold">{formatBRL(p.price)}</span>
           {p.oldPrice && <span className="text-sm text-muted-foreground line-through">{formatBRL(p.oldPrice)}</span>}
         </div>
-        <a href={p.affiliateLink} target="_blank" rel="noopener noreferrer sponsored"
-          className="mt-2 rounded-xl bg-gradient-brand px-4 py-3 text-center font-bold text-primary-foreground transition hover:brightness-105">
-          COMPRAR AGORA
-        </a>
+        <Button asChild className="mt-2 h-12 bg-gradient-brand font-bold text-primary-foreground hover:brightness-105">
+          <a href={p.affiliateLink} target="_blank" rel="noopener noreferrer sponsored">VER NA AMAZON <ExternalLink /></a>
+        </Button>
       </div>
     </article>
   );
@@ -83,7 +116,7 @@ function UpcomingOfferCard({ offer }: { offer: UpcomingOffer }) {
   return (
     <article
       aria-label={`Espaço para oferta ${offer.slot}`}
-      className="flex flex-col overflow-hidden rounded-2xl border border-dashed bg-card"
+      className="flex flex-col overflow-hidden rounded-lg border border-dashed bg-card"
     >
       <div className="flex aspect-square w-full flex-col items-center justify-center gap-4 bg-muted px-6 text-center">
         <span aria-hidden="true" className="font-display text-7xl text-muted-foreground/30">+</span>
@@ -94,9 +127,7 @@ function UpcomingOfferCard({ offer }: { offer: UpcomingOffer }) {
       </div>
       <div className="flex flex-1 flex-col gap-2 p-5">
         <h3 className="text-lg leading-tight">Espaço para nova oferta</h3>
-        <p className="text-sm text-muted-foreground">
-          Produto, preço e link de compra serão adicionados aqui.
-        </p>
+         <p className="text-sm text-muted-foreground">Novos presentes em breve.</p>
         <span className="mt-auto cursor-not-allowed rounded-xl bg-muted px-4 py-3 text-center font-bold text-muted-foreground">
           EM BREVE
         </span>
@@ -109,40 +140,53 @@ function Index() {
   return (
     <div className="min-h-screen">
       <Header />
-      <section id="inicio" className="bg-ink text-ink-foreground">
-        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 md:grid-cols-[1.4fr_1fr] md:py-24">
+      <section id="inicio" className="border-b-4 border-christmas-green bg-ink text-ink-foreground">
+        <div className="relative mx-auto max-w-6xl px-4 py-10 sm:py-14">
           <div>
-            <h1 className="text-4xl leading-[1.05] sm:text-5xl lg:text-6xl">
-              AS MELHORES <span className="text-gradient-brand">OPORTUNIDADES</span> PARA VOCÊ!
+            <p className="mb-4 flex items-center gap-2 text-sm font-bold text-brand-yellow"><Gift className="size-5" /> NATAL 2026 · OFERTA CERTA</p>
+            <h1 className="max-w-3xl text-3xl leading-tight sm:text-5xl lg:text-6xl">
+              Presentes de Natal com os <span className="text-gradient-brand">melhores preços</span>
             </h1>
-            <p className="mt-5 max-w-xl text-lg opacity-80">
-              Encontre ofertas especiais, descubra novidades e aproveite para economizar nas suas próximas compras.
+            <p className="mt-5 max-w-xl text-base opacity-80 sm:text-lg">
+              Ofertas selecionadas na Amazon para você presentear sem gastar muito.
             </p>
-            <a href="#ofertas" className="mt-8 inline-block rounded-xl bg-gradient-brand px-8 py-4 font-bold text-primary-foreground shadow-glow transition hover:scale-105">
-              EXPLORAR OFERTAS
-            </a>
-          </div>
-          <div className="mx-auto flex aspect-square w-60 flex-col items-center justify-center rounded-full bg-gradient-brand text-center text-primary-foreground shadow-glow sm:w-72">
-            <span className="px-6 font-display text-4xl leading-[1.05] sm:text-5xl">OFERTAS</span>
-            <span className="mt-3 px-8 font-bold leading-tight">selecionadas para você economizar</span>
+            <Button asChild className="mt-6 h-12 bg-gradient-brand px-8 font-bold text-primary-foreground shadow-glow hover:brightness-105"><a href="#ofertas">Ver presentes <ArrowDown /></a></Button>
+            <ChristmasCountdown />
           </div>
         </div>
       </section>
 
-      <section id="ofertas" className="mx-auto max-w-6xl px-4 py-16">
-        <h2 className="text-3xl sm:text-4xl">Ofertas em Destaque</h2>
-        <p className="mt-2 text-muted-foreground">Confira a oferta disponível e acompanhe as próximas novidades.</p>
-        <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {products.map((p) => <ProductCard key={p.id} p={p} />)}
-          {upcomingOffers.map((offer) => <UpcomingOfferCard key={offer.id} offer={offer} />)}
-        </div>
+      <div className="mx-auto max-w-6xl px-4 py-4">
+        <p className="text-xs leading-relaxed text-muted-foreground">Como associado da Amazon, o Oferta Certa recebe por compras qualificadas. Preços e disponibilidade podem mudar. Confira sempre na Amazon.</p>
+      </div>
+
+      <section id="ofertas" className="mx-auto max-w-6xl px-4 pb-8 pt-6">
+        <h2 className="text-2xl sm:text-3xl">Presentes de Natal</h2>
+        <nav aria-label="Categorias de presentes" className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
+          {giftSections.map((section, index) => {
+            const Icon = sectionIcons[index] ?? Gift;
+            return <Button key={section.id} asChild variant="outline" className="h-20 flex-col gap-2 whitespace-normal px-2 text-center hover:border-christmas-red hover:text-christmas-red"><a href={`#${section.id}`}><Icon className="text-christmas-red" />{section.title}</a></Button>;
+          })}
+        </nav>
       </section>
+
+      <div className="mx-auto max-w-6xl px-4 pb-16">
+        {giftSections.map((section, index) => (
+          <section key={section.id} id={section.id} className="border-t py-10">
+            <h2 className="flex items-center gap-3 text-2xl sm:text-3xl"><Gift className="size-6 shrink-0 text-christmas-red" />{section.title}</h2>
+            <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {productsForSection(products, section.id).map((p) => <ProductCard key={p.id} p={p} />)}
+              {upcomingOffers.slice(index * 2, index * 2 + 2).map((offer) => <UpcomingOfferCard key={offer.id} offer={offer} />)}
+            </div>
+          </section>
+        ))}
+        </div>
 
       <section id="sobre" className="bg-muted">
         <div className="mx-auto max-w-5xl px-4 py-16 text-center">
-          <h2 className="text-3xl sm:text-4xl">Mais possibilidades para economizar.</h2>
+          <h2 className="text-3xl sm:text-4xl">Sobre o Oferta Certa</h2>
           <p className="mx-auto mt-4 max-w-3xl text-lg text-muted-foreground">
-            Nosso objetivo é ajudar você a encontrar boas oportunidades e comprar com mais praticidade.
+            O Oferta Certa seleciona ofertas na Amazon Brasil para ajudar você a encontrar bons presentes com mais praticidade.
           </p>
           <div className="mt-10 grid gap-4 text-left sm:grid-cols-3">
             <article className="rounded-2xl border bg-card p-6">
@@ -168,15 +212,13 @@ function Index() {
         <div className="mx-auto flex max-w-6xl flex-col items-center gap-5 px-4 py-12 text-center">
           <Logo className="h-20 w-auto" />
           <p className="italic opacity-80">{SLOGAN}</p>
-          <div className="flex gap-6 text-sm font-medium">
-            <a href={INSTAGRAM_URL} className="hover:text-brand-yellow">Instagram</a>
-            <a href={CONTACT_URL} className="hover:text-brand-yellow">Contato</a>
-          </div>
-          <p className="max-w-2xl text-xs opacity-60">
-            Como associado da Amazon, o Oferta Certa recebe por compras qualificadas. Os preços e a disponibilidade dos produtos podem mudar a qualquer momento. Consulte as informações atualizadas diretamente na Amazon.
-          </p>
+          {(socialLinks.instagram.trim() || socialLinks.contact.trim()) && <div className="flex gap-6 text-sm font-medium">
+            {socialLinks.instagram.trim() && <Button asChild variant="ghost" className="hover:bg-transparent hover:text-brand-yellow"><a href={socialLinks.instagram} target="_blank" rel="noopener noreferrer">Instagram</a></Button>}
+            {socialLinks.contact.trim() && <Button asChild variant="ghost" className="hover:bg-transparent hover:text-brand-yellow"><a href={socialLinks.contact}>Contato</a></Button>}
+          </div>}
         </div>
       </footer>
+      <WhatsAppShare />
     </div>
   );
 }

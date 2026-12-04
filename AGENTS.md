@@ -28,3 +28,6 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Keep gift-section definitions, budget filtering, Christmas calendar calculation and editable social links in a browser-safe data module; this keeps the seasonal page and its business-rule tests consistent.
+- Keep the product catalogue as the sole source of real offers, with optional categories, gift recipient and badge fields; empty slots must never acquire fabricated product data.
